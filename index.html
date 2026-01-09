@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loading</title>
+<style>
+html, body {
+    margin: 0;
+    height: 100%;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f4f5f7;
+    overflow-x: hidden;
+}
+.page {
+    position: absolute;
+    inset: 0;
+    transition: transform .8s ease, opacity .8s ease;
+}
+#page-main { background: #f4f5f7; }
+#page-premium {
+    background: #fff;
+    transform: translateX(100%);
+    opacity: 0;
+}
+#page-premium.show {
+    transform: translateX(0);
+    opacity: 1;
+}
+#page-main.hide {
+    transform: translateX(-100%);
+    opacity: 0;
+}
+#preloader {
+    position: fixed;
+    inset: 0;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.8s ease;
+}
+#preloader.hide {
+    opacity: 0;
+    pointer-events: none;
+}
+#preloader img {
+    width: 30vw;
+    max-width: 150px;
+    margin-bottom: 20px;
+}
+.loader {
+    width: 50px;
+    height: 50px;
+    border: 6px solid #e0e0e0;
+    border-top-color: #000;
+    border-radius: 50%;
+    animation: spinPause 1.4s ease-in-out infinite;
+}
+@keyframes spinPause {
+    0% { transform: rotate(0deg); }
+    60% { transform: rotate(360deg); }
+    100% { transform: rotate(360deg); }
+}
+.button-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 15px;
+    max-width: 95%;
+    margin: 40px auto 0;
+}
+.btn {
+    position: relative;
+    padding: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #1c1c1c, #0f0f0f);
+    color: #f2f2f2;
+    border: 1px solid #000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+    cursor: pointer;
+    user-select: none;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.btn.show { opacity:1; transform: translateY(0); }
+.btn:hover { transform: translateY(-2px); }
+.star {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: gold;
+    color: black;
+    font-size: 12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#arrow {
+    position: fixed;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    background: black;
+    color: white;
+    font-size: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+}
+.premium-wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.premium-title { font-size: 28px; font-weight: 700; margin-bottom: 30px; text-align:center; }
+.premium-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 900px;
+}
+.premium-btn {
+    height: 140px;
+    background: #111;
+    color: white;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+.price {
+    margin-top: 10px;
+    padding: 4px 10px;
+    background: #22c55e;
+    border-radius: 6px;
+    font-size: 13px;
+}
+#modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+}
+#modal.show { display: flex; }
+.modal-box {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 320px;
+    text-align: center;
+}
+input[type=range] { width: 100%; }
+.modal-price { margin-top: 12px; font-weight: 700; font-size: 14px; }
+
+/* ===== Mobile adjustments ===== */
+@media (max-width: 768px) {
+    .btn { font-size: 13px; padding: 14px; }
+    .premium-btn { height: 120px; }
+    #arrow { width: 36px; height: 36px; font-size: 20px; }
+    .premium-title { font-size: 24px; }
+}
+@media (max-width: 480px) {
+    .button-grid { gap: 10px; }
+    .btn { font-size: 12px; padding: 12px; }
+    .premium-btn { height: 110px; }
+    .premium-title { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="preloader">
+    <img src="data:image/png;base64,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" alt="Loading">
+    <div class="loader"></div>
+</div>
+
+<!-- MAIN PAGE -->
+<div id="page-main" class="page">
+<div id="content">
+<div class="button-grid">
+<div class="btn">як писати сайти на Flask</div>
+<div class="btn">як писати сайти на Django</div>
+<div class="btn">як писати телеграм боти</div>
+<div class="btn"><span class="star">★</span>як писати мініпрограми</div>
+<div class="btn">основи Python</div>
+<div class="btn"><span class="star">★</span>як писати софти</div>
+<div class="btn">HTML сайти</div>
+<div class="btn">почати вчити Python</div>
+</div>
+</div>
+<div id="arrow">➜</div>
+</div>
+
+<!-- PREMIUM PAGE -->
+<div id="page-premium" class="page">
+<div class="premium-wrap">
+<div class="premium-title">Premium working</div>
+<div class="premium-grid">
+<div class="premium-btn" onclick="openBot(30)">Premium 1 місяць<div class="price">100 stars</div></div>
+<div class="premium-btn" onclick="openBot(90)">Premium 3 місяці<div class="price">300 stars</div></div>
+<div class="premium-btn" onclick="openBot(365)">Premium 1 рік<div class="price">1200 stars</div></div>
+<div class="premium-btn" id="custom">Вибрати своє</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div id="modal">
+<div class="modal-box">
+<div>Вибери кількість днів (1–365)</div>
+<input type="range" min="1" max="365" value="30" id="range">
+<div class="modal-price" id="price"></div>
+<button onclick="sendCustom()">Відкрити бота</button>
+</div>
+</div>
+
+<script>
+const preloader = document.getElementById('preloader');
+const buttons = document.querySelectorAll('.btn');
+const pageMain = document.getElementById('page-main');
+const pagePremium = document.getElementById('page-premium');
+const arrow = document.getElementById('arrow');
+const custom = document.getElementById('custom');
+const modal = document.getElementById('modal');
+const range = document.getElementById('range');
+const price = document.getElementById('price');
+
+setTimeout(() => {
+    preloader.classList.add('hide');
+    buttons.forEach((b,i)=>setTimeout(()=>b.classList.add('show'),i*150));
+},3000);
+
+arrow.onclick = () => {
+    pageMain.classList.add('hide');
+    pagePremium.classList.add('show');
+};
+
+custom.onclick = () => {
+    modal.classList.add('show');
+    updatePrice();
+};
+modal.onclick = e => { if(e.target===modal) modal.classList.remove('show'); };
+range.oninput = updatePrice;
+function updatePrice() {
+    const days = +range.value;
+    const stars = Math.round(days*3.3);
+    price.textContent = `${days} днів — ${stars} stars`;
+}
+
+// ===== Telegram bot =====
+const botName = "YourBotName"; // Встав свій Telegram бот
+function openBot(days) {
+    window.open(`tg://resolve?domain=${botName}&start=premium${days}`, "_blank");
+}
+function sendCustom() {
+    openBot(range.value);
+    modal.classList.remove('show');
+}
+</script>
+
+</body>
+</html>
